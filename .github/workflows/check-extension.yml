@@ -1,0 +1,26 @@
+name: Check Extension
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  compute_matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.supported-version.outputs.matrix }}
+    steps:
+      - uses: graycoreio/github-actions-magento2/supported-version@v9.5.0
+        id: supported-version
+        with:
+          project: ecosystem
+
+  check-extension:
+    needs: compute_matrix
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@v9.5.0
+    with:
+      matrix: ${{ needs.compute_matrix.outputs.matrix }}
